@@ -30,9 +30,9 @@ class Go < Formula
     sha256 cellar: :any_skip_relocation, x86_64_linux:      "faf6fcd9deaa48d49da313ae0aaf174da327396dbd363ff4d3def6b22d1d89ff"
   end
 
-  on_macos do
-    depends_on macos: :monterey
-  end
+  # on_macos do
+  #  depends_on macos: :monterey
+  # end
 
   # Don't update this unless this version cannot bootstrap the new version.
   resource "gobootstrap" do
@@ -75,6 +75,27 @@ class Go < Formula
     ENV["GOROOT_BOOTSTRAP"] = buildpath/"gobootstrap"
 
     cd libexec/"src" do
+      rm "crypto/x509/root_darwin.go"
+      rm_rf "crypto/x509/internal/macos"
+
+      inreplace "crypto/x509/root_unix.go",
+                "//go:build aix || dragonfly",
+                "//go:build darwin || aix || dragonfly"
+
+      File.open("crypto/x509/root_unix.go", "a") do |file|
+        file.puts <<~GO
+
+          var certFiles = []string{
+            "/etc/ssl/cert.pem",
+            "/usr/local/etc/ca-certificates/cert.pem",
+            "/opt/homebrew/etc/ca-certificates/cert.pem",
+          }
+
+	  var certDirectories = []string{
+            "/etc/ssl/certs",
+          }
+        GO
+      end
       # Set portable defaults for CC/CXX to be used by cgo
       with_env(CC: "cc", CXX: "c++") { system "./make.bash" }
     end

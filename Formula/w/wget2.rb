@@ -24,11 +24,13 @@ class Wget2 < Formula
   depends_on "doxygen" => :build
   depends_on "graphviz" => :build
   depends_on "libtool" => :build
+  depends_on "llvm" => :build
   depends_on "pandoc" => :build
   depends_on "pkgconf" => :build
   depends_on "texinfo" => :build # Build fails with macOS-provided `texinfo`
 
   depends_on "brotli"
+  depends_on "bzip2"
   depends_on "gnutls"
   depends_on "gpgme"
   depends_on "libidn2"
@@ -63,11 +65,28 @@ class Wget2 < Formula
   allow_network_access! :test
 
   def install
+    # Force Homebrew to use your LLVM clang
+    ENV["CC"] = Formula["llvm"].opt_bin/"clang"
+    ENV["CXX"] = Formula["llvm"].opt_bin/"clang++"
+    
+    # Ensure configure finds Homebrew's keg-only bzip2
+    ENV.append "LDFLAGS", "-L#{Formula["bzip2"].opt_lib}"
+    ENV.append "CPPFLAGS", "-I#{Formula["bzip2"].opt_include}"
+
+    # POST_MERGE
+    # ENV.append "LZIP_CFLAGS", "-I#{lzlib.opt_include}"
+    # ENV.append "LZIP_LIBS", "-L#{lzlib.opt_lib} -llz"
+
+    # Restore the lzlib paths from the original formula
+    lzlib = Formula["lzlib"]
+    ENV.append "LZIP_CFLAGS", "-I#{lzlib.opt_include}"
+    ENV.append "LZIP_LIBS", "-L#{lzlib.opt_lib} -llz"
+    # Also add them directly to CPPFLAGS/LDFLAGS just to be safe with LLVM
+    ENV.append "CPPFLAGS", "-I#{lzlib.opt_include}"
+    ENV.append "LDFLAGS", "-L#{lzlib.opt_lib}"
+
     # The pattern used in 'docs/wget2_md2man.sh.in' doesn't work with system sed
     ENV.prepend_path "PATH", formula_opt_libexec("gnu-sed")/"gnubin" if OS.mac?
-
-    ENV.append "LZIP_CFLAGS", "-I#{formula_opt_include("lzlib")}"
-    ENV.append "LZIP_LIBS", "-L#{formula_opt_lib("lzlib")} -llz"
 
     args = %w[
       --disable-silent-rules
@@ -78,10 +97,15 @@ class Wget2 < Formula
 
     system "autoreconf", "--force", "--install", "--verbose"
     system "./configure", *args, *std_configure_args
+    
+    # Prevent race conditions in the docs Makefile by disabling parallel execution
+    ENV.deparallelize 
+    
+    # Separate the build and install phases
+    system "make"
     system "make", "install"
 
-    # Remove `wget2_noinstall` binary, which is only for testing
-    # https://gitlab.com/gnuwget/wget2/-/work_items/565#note_699151912
+    # Remove wget2_noinstall binary, which is only for testing
     rm bin/"wget2_noinstall"
   end
 

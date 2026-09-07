@@ -47,6 +47,12 @@ class Doxygen < Formula
       -Duse_sys_spdlog=ON
       -Duse_sys_sqlite3=ON
     ]
+    args << "-DCMAKE_AR=/usr/local/opt/llvm/bin/llvm-ar"
+    args << "-DCMAKE_RANLIB=/usr/local/opt/llvm/bin/llvm-ranlib"
+    args << "-DCMAKE_CXX_COMPILER_AR=/usr/local/opt/llvm/bin/llvm-ar"
+    args << "-DCMAKE_CXX_COMPILER_RANLIB=/usr/local/opt/llvm/bin/llvm-ranlib"
+    args << "-DCMAKE_C_COMPILER_AR=/usr/local/opt/llvm/bin/llvm-ar"
+    args << "-DCMAKE_C_COMPILER_RANLIB=/usr/local/opt/llvm/bin/llvm-ranlib"
 
     system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args
     system "cmake", "--build", "build"

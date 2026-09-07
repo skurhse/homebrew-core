@@ -24,6 +24,8 @@ class GdkPixbuf < Formula
   depends_on "ninja" => :build
   depends_on "pkgconf" => [:build, :test]
   depends_on "glib"
+  depends_on "zlib"
+  depends_on "libffi"
   depends_on "jpeg-turbo"
   depends_on "libpng"
   depends_on "libtiff"

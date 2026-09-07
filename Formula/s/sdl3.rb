@@ -50,6 +50,14 @@ class Sdl3 < Formula
   deny_network_access!
 
   def install
+    sdk = "/Library/Developer/CommandLineTools/SDKs/MacOSX11.1.sdk"
+    ENV["HOMEBREW_SDKROOT"] = sdk
+    ENV["SDKROOT"] = sdk
+
+    ENV.each do |k, v|
+      ENV[k] = v.gsub("MacOSX10.15.sdk", "MacOSX11.1.sdk") if v&.include?("MacOSX10.15.sdk")
+    end
+
     inreplace "cmake/sdl3.pc.in", "@SDL_PKGCONFIG_PREFIX@", HOMEBREW_PREFIX
 
     args = %w[

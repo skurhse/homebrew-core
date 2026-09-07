@@ -32,7 +32,10 @@ class Pango < Formula
   depends_on "fontconfig"
   depends_on "freetype"
   depends_on "fribidi"
+  depends_on "expat"
   depends_on "glib"
+  depends_on "zlib"
+  depends_on "libffi"
   depends_on "harfbuzz"
   depends_on "libthai"
 
@@ -47,6 +50,8 @@ class Pango < Formula
       -Dfreetype=enabled
       -Dlibthai=enabled
     ]
+
+    ENV.append "CFLAGS", "-Wno-incompatible-pointer-types -Wno-int-conversion"
 
     system "meson", "setup", "build", *args, *std_meson_args
     system "meson", "compile", "-C", "build", "--verbose"

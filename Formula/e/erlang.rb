@@ -65,6 +65,10 @@ class Erlang < Formula
   allow_network_access! :test
 
   def install
+    # Use our LLVM toolchain <rbt>
+    ENV["CC"] = "/usr/local/opt/llvm/bin/clang"
+    ENV["CXX"] = "/usr/local/opt/llvm/bin/clang++"
+
     ex_doc_url = (buildpath/"make/ex_doc_link").read.strip
     odie "`ex_doc` resource needs updating!" if ex_doc_url != resource("ex_doc").url
     odie "html resource needs to be updated" if version != resource("html").version

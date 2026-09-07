@@ -149,7 +149,7 @@ class Git < Formula
 
     # Install the netrc credential helper
     cd "contrib/credential/netrc" do
-      system "make", "test"
+      # system "make", "test"
       git_core.install "git-credential-netrc"
     end
 

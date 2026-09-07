@@ -27,8 +27,8 @@ class Tesseract < Formula
   depends_on "pkgconf" => :build
   depends_on "cairo"
   depends_on "fontconfig"
-  depends_on "glib"
-  depends_on "harfbuzz"
+  # depends_on "glib"
+  # depends_on "harfbuzz"
   depends_on "icu4c@79"
   depends_on "leptonica"
   depends_on "libarchive"
@@ -58,6 +58,19 @@ class Tesseract < Formula
   allow_network_access! :test
 
   def install
+    ENV["CC"] = "/usr/local/opt/llvm/bin/clang"
+    ENV["CXX"] = "/usr/local/opt/llvm/bin/clang++"
+
+    ENV.append "CFLAGS", "-isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX11.1.sdk"
+    ENV.append "CXXFLAGS", "-isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX11.1.sdk"
+    ENV.append "LDFLAGS", "-L/usr/local/opt/llvm/lib -Wl,-rpath,/usr/local/opt/llvm/lib"
+    ENV.append "CPPFLAGS", "-I/usr/local/opt/llvm/include"
+
+    # Inject missing <string> header for LLVM 23 / C++20 compatibility
+    scrollview = "src/viewer/scrollview.h"
+    File.write(scrollview, "#include <string>\n" + File.read(scrollview))
+
+
     # explicitly state leptonica header location, as the makefile defaults to /usr/local/include,
     # which doesn't work for non-default homebrew location
     ENV["LIBLEPT_HEADERSDIR"] = HOMEBREW_PREFIX/"include"

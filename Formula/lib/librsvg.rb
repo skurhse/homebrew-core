@@ -31,11 +31,13 @@ class Librsvg < Formula
   depends_on "ninja" => :build
   depends_on "pkgconf" => [:build, :test]
   depends_on "rust" => :build
+  depends_on "llvm" => :build
   depends_on "cairo"
   depends_on "fontconfig"
   depends_on "gdk-pixbuf"
   depends_on "glib"
   depends_on "harfbuzz"
+  depends_on "libxml2"
   depends_on "pango"
 
   uses_from_macos "libxml2"
@@ -53,6 +55,15 @@ class Librsvg < Formula
   end
 
   def install
+    # Force Homebrew to use your LLVM clang instead of Apple Clang
+    ENV["CC"] = Formula["llvm"].opt_bin/"clang"
+    ENV["CXX"] = Formula["llvm"].opt_bin/"clang++"
+    
+    # Ensure Meson finds Homebrew's keg-only libxml2
+    ENV.append_path "PKG_CONFIG_PATH", Formula["libxml2"].opt_lib/"pkgconfig"
+    ENV.append "LDFLAGS", "-L#{Formula["libxml2"].opt_lib}"
+    ENV.append "CPPFLAGS", "-I#{Formula["libxml2"].opt_include}/libxml2"
+
     gdk_pixbuf_moduledir = formula_opt_lib("gdk-pixbuf").glob("gdk-pixbuf-*/*/loaders").fetch(0)
     gdk_pixbuf_moduledir = prefix/gdk_pixbuf_moduledir.relative_path_from(formula_opt_prefix("gdk-pixbuf"))
 

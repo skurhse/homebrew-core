@@ -60,6 +60,25 @@ class Wxwidgets < Formula
   deny_network_access!
 
   def install
+    ENV["HOMEBREW_CC"] = "llvm_clang"
+    ENV["HOMEBREW_CXX"] = "llvm_clang++"
+
+    # 3. Use our LLVM toolchain <rbt>
+    ENV["CC"] = "/usr/local/opt/llvm/bin/clang"
+    ENV["CXX"] = "/usr/local/opt/llvm/bin/clang++"
+
+    ENV["MACOSX_DEPLOYMENT_TARGET"] = "10.15"
+
+    # Explicitly inject headers and libraries for all brewed dependencies
+    deps = %w[libpng jpeg-turbo libtiff webp pcre2]
+    ENV.append "CPPFLAGS", deps.map { |p| "-I#{HOMEBREW_PREFIX}/opt/#{p}/include" }.join(" ")
+    ENV.append "LDFLAGS", deps.map { |p| "-L#{HOMEBREW_PREFIX}/opt/#{p}/lib" }.join(" ")
+    # ENV["SDKROOT"] = "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk"
+
+    ##  ENV.append "CFLAGS", "-mmacosx-version-min=10.15"
+    # ENV.append "CXXFLAGS", "-mmacosx-version-min=10.15"
+    # ENV.append "LDFLAGS", "-mmacosx-version-min=10.15"
+
     # Remove all bundled libraries excluding `nanosvg` which isn't available as formula
     %w[catch pcre libwebp].each { |l| rm_r(buildpath/"3rdparty"/l) }
     %w[expat jpeg png tiff zlib].each { |l| rm_r(buildpath/"src"/l) }
@@ -88,7 +107,7 @@ class Wxwidgets < Formula
 
     if OS.mac?
       # Set with-macosx-version-min to avoid configure defaulting to 10.5
-      args << "--with-macosx-version-min=#{MacOS.version}"
+      args << "--with-macosx-version-min=10.15"
       args << "--with-osx_cocoa"
       args << "--with-libiconv"
     end

@@ -1,4 +1,5 @@
 class Llvm < Formula
+  env :std
   desc "Next-gen compiler infrastructure"
   homepage "https://llvm.org/"
   license "Apache-2.0" => { with: "LLVM-exception" }
@@ -150,6 +151,20 @@ class Llvm < Formula
       args << "-DLIBCXX_INSTALL_LIBRARY_DIR=#{libcxx_install_libdir}"
       args << "-DLIBUNWIND_INSTALL_LIBRARY_DIR=#{libunwind_install_libdir}"
       args << "-DLIBCXXABI_INSTALL_LIBRARY_DIR=#{libcxx_install_libdir}"
+
+      args << "-DCMAKE_CXX_FLAGS=-Os -w -pipe -march=nehalem -mmacosx-version-min=10.15 -isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX10.15.sdk -stdlib=libc++ -I/usr/local/include"
+      args << "-DCMAKE_C_IMPLICIT_INCLUDE_DIRECTORIES=/Library/Developer/CommandLineTools/SDKs/MacOSX10.15.sdk/usr/include;/usr/local/include"
+      args << "-DCMAKE_CXX_IMPLICIT_INCLUDE_DIRECTORIES=/Library/Developer/CommandLineTools/SDKs/MacOSX10.15.sdk/usr/include;/usr/local/include"
+      args << "-DCMAKE_NO_SYSTEM_FROM_IMPORTED=ON"
+      args << "-DCMAKE_OSX_DEPLOYMENT_TARGET=10.15"
+
+      args << "-DLLVM_ENABLE_LIBCXX=ON"
+      args << "-DCLANG_DEFAULT_CXX_STDLIB=libc++"
+
+      args << "-DCMAKE_C_COMPILER=/usr/local/opt/llvm/bin/clang"
+      args << "-DCMAKE_CXX_COMPILER=/usr/local/opt/llvm/bin/clang++"
+      args << "-DCMAKE_CXX_FLAGS=-Os -w -pipe -march=nehalem -mmacosx-version-min=10.15 -isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX10.15.sdk -stdlib=libc++"
+
       runtimes_cmake_args << "-DCMAKE_INSTALL_RPATH=#{libcxx_rpaths.join("|")}"
 
       # Disable builds for OSes not supported by the CLT SDK.

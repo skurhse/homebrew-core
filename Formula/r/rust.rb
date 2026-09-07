@@ -114,7 +114,7 @@ class Rust < Formula
     # https://docs.rs/openssl/latest/openssl/#manual
     ENV["OPENSSL_DIR"] = dep("openssl").opt_prefix
 
-    ENV["LIBGIT2_NO_VENDOR"] = "1"
+    ENV["LIBGIT2_NO_VENDOR"] = "0"
     ENV["LIBSQLITE3_SYS_USE_PKG_CONFIG"] = "1"
     ENV["LIBSSH2_SYS_USE_PKG_CONFIG"] = "1"
 
